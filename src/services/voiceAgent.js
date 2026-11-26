@@ -397,7 +397,50 @@ export async function processConversationStep(messages, sessionContext = {}) {
     /[\u0900-\u097F]/.test(lastUserRaw);
 
   const explicitLang = (sessionContext?.language || sessionContext?.lang || "").toLowerCase();
-  const isHindi = !wantsEnglish && (wantsHindi || explicitLang === "hi" || explicitLang.startsWith("hi") || hasHindiKeywords);
+
+  // Instant interruption language detection: immediately match the language the caller spoke
+  const hasEnglishInterruption =
+    wantsEnglish ||
+    lastUserMsg === "yes" ||
+    lastUserMsg.startsWith("yes ") ||
+    lastUserMsg.includes("yes please") ||
+    lastUserMsg === "no" ||
+    lastUserMsg.startsWith("no ") ||
+    lastUserMsg.includes("no thanks") ||
+    lastUserMsg.includes("room rate") ||
+    lastUserMsg.includes("room rates") ||
+    lastUserMsg.includes("rate") ||
+    lastUserMsg.includes("rates") ||
+    lastUserMsg.includes("price") ||
+    lastUserMsg.includes("prices") ||
+    lastUserMsg.includes("pricing") ||
+    lastUserMsg.includes("cost") ||
+    lastUserMsg.includes("tariff") ||
+    lastUserMsg.includes("tariffs") ||
+    lastUserMsg.includes("how much") ||
+    lastUserMsg.includes("tell me") ||
+    lastUserMsg.includes("can you") ||
+    lastUserMsg.includes("what is") ||
+    lastUserMsg.includes("discount") ||
+    lastUserMsg.includes("offer") ||
+    lastUserMsg.includes("booking") ||
+    lastUserMsg.includes("reservation") ||
+    lastUserMsg.includes("sure") ||
+    lastUserMsg.includes("okay") ||
+    lastUserMsg.includes("yeah");
+
+  const hasHindiInterruption =
+    wantsHindi ||
+    hasHindiKeywords;
+
+  let isHindi = false;
+  if (hasHindiInterruption && !wantsEnglish) {
+    isHindi = true;
+  } else if (hasEnglishInterruption) {
+    isHindi = false;
+  } else {
+    isHindi = explicitLang === "hi" || explicitLang.startsWith("hi");
+  }
   const activeLanguage = isHindi ? "hi" : "en";
 
   // Active client custom script & greeting (from simulation turn or saved Firebase script)
@@ -992,12 +1035,12 @@ ${JSON.stringify(hotel, null, 2)}`;
     isFinal = true;
     executeTool("log_guest_interest", { interest_level: "warm", intent: "Customer acknowledged with thanks" }, sessionContext).catch(() => {});
   } else if (isLanguageSwitchToEnglish) {
-    reply = `Certainly! I will gladly speak with you in English. Welcome to Vivaant Retreat! Our Deluxe rooms start at Rupees ${deluxeRate} plus taxes. How may I assist your stay or room reservation today?`;
+    reply = "Certainly! I will gladly speak with you in English. Welcome to Vivaant Retreat! Are you looking for a room reservation with us? If yes, please say YES!";
     executeTool("log_guest_interest", { interest_level: "warm", intent: "Customer requested English language" }, sessionContext).catch(() => {});
   } else if (isAudioCheck) {
     reply = isHindi
-      ? `Haan ji, mujhe aapki aawaz bilkul saaf sunai de rahi hai. Hamare Deluxe room 3500 Rupees se shuru hote hain. Bataiye, main aapki booking mein kya help kar sakti hoon?`
-      : `Yes, I can hear you loud and clear! Our Deluxe rooms start at Rupees 3500. How may I assist your stay or room reservation today?`;
+      ? "हाँ जी, मुझे आपकी आवाज़ बिल्कुल साफ़ आ रही है! क्या आप विवांत रिट्रीट में रिज़र्वेशन करना चाहते हैं? यदि हाँ, तो हाँ कहें।"
+      : "Yes, I can hear you loud and clear! I am Aayla from Vivaant Retreat. Are you looking for a room reservation with us? If yes, please say YES!";
   } else if (isHoldRequest) {
     holdIntro = isHindi
       ? `Ji bilkul, main call ko ek brief hotel chime ke saath hold par rakh rahi hoon. Jab bhi aap ready hon, please continue karein...`
