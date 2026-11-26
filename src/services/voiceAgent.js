@@ -968,7 +968,25 @@ ${JSON.stringify(hotel, null, 2)}`;
     lastUserMsg.includes("karna hai") ||
     lastUserMsg.includes("chahiye") ||
     lastUserMsg.includes("bilkul") ||
-    lastUserMsg.includes("zaroor");
+    lastUserMsg.includes("zaroor") ||
+    lastUserMsg.startsWith("okay") ||
+    lastUserMsg.startsWith("ok ") ||
+    lastUserMsg.includes("call me") ||
+    lastUserMsg.includes("call back") ||
+    lastUserMsg.includes("callback") ||
+    lastUserMsg.includes("to call") ||
+    lastUserMsg.includes("connect") ||
+    lastUserMsg.includes("sales team") ||
+    lastUserMsg.includes("expert") ||
+    lastUserMsg.includes("tell them") ||
+    lastUserMsg.includes("ask them") ||
+    lastUserMsg.includes("asking") ||
+    lastUserMsg.includes("arrange") ||
+    lastUserMsg.includes("baat karao") ||
+    lastUserMsg.includes("baat karwao") ||
+    lastUserMsg.includes("call karo") ||
+    lastUserMsg.includes("call kijiye") ||
+    lastUserMsg.includes("call karvao");
 
   const isNegativeNo =
     isExitStatement ||
