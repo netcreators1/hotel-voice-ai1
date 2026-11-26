@@ -172,7 +172,7 @@ export class VobizService {
       }
     }
 
-    const hints = "YES, yes, haan, ha, haan ji, NO, no, nahi, hindi, speak in hindi, hindi mein, hindi boliye, reservation, Igatpuri, Vivaant, booking";
+    const hints = "YES, yes, haan, ha, haan ji, NO, no, nahi, hello, hey, hi, suno, boliye, bolo, kya rate hai, room rates, rates, pricing, discount, sales team, call me, callback, karwa do, theek hai, okay, sure, reservation, Igatpuri, Vivaant";
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
@@ -209,53 +209,35 @@ export class VobizService {
     const lowerReply = formattedSpeech.toLowerCase();
 
     // ---- Map reply text to the correct pre-recorded WAV clip ----
-    // Priority: exact phrase match → no fallback that could play wrong audio
+    // For intermediate conversational turns, use instant Neural <Speak> (zero HTTP download latency)
     let preRecordedClip = null;
 
     if (isHindi) {
-      // Hindi replies
-      if (lowerReply.includes("ji bilkul") || lowerReply.includes("जी बिल्कुल") ||
-          lowerReply.includes("reservation") || lowerReply.includes("रिज़र्वेशन") ||
-          lowerReply.includes("haan kahein") || lowerReply.includes("हाँ कहें")) {
-        // Hindi greeting / Hindi switch prompt
-        preRecordedClip = "hi_switch_immediate.wav";
-      } else if ((lowerReply.includes("dhanyavaad") || lowerReply.includes("धन्यवाद")) &&
-                 !lowerReply.includes("din shubh") && !lowerReply.includes("shubh ho") && !lowerReply.includes("शुभ हो")) {
+      if ((lowerReply.includes("dhanyavaad") || lowerReply.includes("धन्यवाद") || lowerReply.includes("sampark karegi")) &&
+          !lowerReply.includes("din shubh") && !lowerReply.includes("shubh ho") && !lowerReply.includes("शुभ हो") && isFinal) {
         // Hindi YES Thank You
         preRecordedClip = "hi_vivaant_yes_reply.wav";
-      } else if ((lowerReply.includes("dhanyavaad") || lowerReply.includes("धन्यवाद")) &&
-                 (lowerReply.includes("din shubh") || lowerReply.includes("shubh ho") || lowerReply.includes("शुभ हो") || isFinal)) {
+      } else if ((lowerReply.includes("dhanyavaad") || lowerReply.includes("धन्यवाद") || lowerReply.includes("din shubh") || lowerReply.includes("shubh ho") || lowerReply.includes("शुभ हो")) && isFinal) {
         // Hindi NO / Goodbye
         preRecordedClip = "hi_goodbye.wav";
-      } else if (lowerReply.includes("डिस्काउंटेड") || lowerReply.includes("discounted") || lowerReply.includes("deluxe") || lowerReply.includes("3500") || lowerReply.includes("kamre")) {
+      } else if (lowerReply.includes("डिस्काउंटेड") || lowerReply.includes("discounted pricing") || lowerReply.includes("kamre")) {
         preRecordedClip = "hi_tariffs.wav";
       } else if (lowerReply.includes("bhej diya") || lowerReply.includes("link bhej")) {
         preRecordedClip = "hi_link_sent.wav";
-      } else if (lowerReply.includes("swagat") || lowerReply.includes("sahayata")) {
-        preRecordedClip = "hi_anything_else.wav";
       }
-      // If nothing matched in Hindi, leave preRecordedClip = null → use TTS <Speak>
     } else {
-      // English replies — check MORE SPECIFIC phrases first to avoid wrong match
       if ((lowerReply.includes("wonderful day") || lowerReply.includes("have a wonderful")) && isFinal) {
-        // English NO / Goodbye — check BEFORE generic thank-you
+        // English NO / Goodbye
         preRecordedClip = "vivaant_new_no_reply.wav";
-      } else if (lowerReply.includes("shall get back to you") || lowerReply.includes("get back to you") ||
-          (lowerReply.includes("thank you very much") && isFinal)) {
+      } else if ((lowerReply.includes("shall get back to you") || lowerReply.includes("get back to you") ||
+          lowerReply.includes("thank you very much")) && isFinal) {
         // English YES Thank You
         preRecordedClip = "vivaant_new_yes_reply.wav";
-      } else if (lowerReply.includes("say yes") || lowerReply.includes("reservation at vivaant") || lowerReply.includes("igatpuri") || lowerReply.includes("looking for reservation")) {
-        // English greeting / triage prompt
-        preRecordedClip = "vivaant_new_greeting.wav";
-      } else if (lowerReply.includes("discounted pricing") || lowerReply.includes("room rates") || lowerReply.includes("sales team") || lowerReply.includes("deluxe") || lowerReply.includes("3500") ||
-                 lowerReply.includes("tariff") || lowerReply.includes("suite")) {
+      } else if (lowerReply.includes("discounted pricing") || lowerReply.includes("room rates")) {
         preRecordedClip = "en_tariffs.wav";
       } else if (lowerReply.includes("sent the booking link") || lowerReply.includes("sent the direct booking link")) {
         preRecordedClip = "en_link_sent.wav";
-      } else if (lowerReply.includes("wonderful day") || lowerReply.includes("goodbye")) {
-        preRecordedClip = "en_goodbye.wav";
       }
-      // If nothing matched in English, leave preRecordedClip = null → use TTS <Speak>
     }
 
     // Only override audioTag if the clip actually exists on disk
@@ -271,7 +253,7 @@ export class VobizService {
 </Response>`;
     }
 
-    const hints = "YES, yes, haan, ha, haan ji, NO, no, nahi, hindi, speak in hindi, hindi mein, hindi boliye, reservation, Igatpuri, Vivaant, booking";
+    const hints = "YES, yes, haan, ha, haan ji, NO, no, nahi, hello, hey, hi, suno, boliye, bolo, kya rate hai, room rates, rates, pricing, discount, sales team, call me, callback, karwa do, theek hai, okay, sure, reservation, Igatpuri, Vivaant";
 
     return `<?xml version="1.0" encoding="UTF-8"?>
 <Response>

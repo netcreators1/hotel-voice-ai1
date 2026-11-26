@@ -895,7 +895,15 @@ ${JSON.stringify(hotel, null, 2)}`;
     lastUserMsg.includes("इवेंट") ||
     lastUserMsg.includes("शादी");
 
-  const wasPromptedSayYes = 
+  const wasOfferedCallback = 
+    lastAssistantMsg.includes("sales team") ||
+    lastAssistantMsg.includes("discounted pricing") ||
+    lastAssistantMsg.includes("expert call") ||
+    lastAssistantMsg.includes("सेल्स टीम") ||
+    lastAssistantMsg.includes("डिस्काउंटेड") ||
+    lastAssistantMsg.includes("एक्सपर्ट");
+
+  const wasPromptedSayYes = (userMsgCount <= 1) && !wasOfferedCallback && (
     lastAssistantMsg.includes("say yes") || 
     lastAssistantMsg.includes("reservation at vivaant") ||
     lastAssistantMsg.includes("igatpuri") ||
@@ -913,7 +921,8 @@ ${JSON.stringify(hotel, null, 2)}`;
       activeCustomGreeting.includes("विवांत") ||
       activeCustomGreeting.includes("हाँ कहें") ||
       activeCustomGreeting.toLowerCase().includes("reservation at vivaant")
-    ));
+    ))
+  );
 
   const isAffirmativeYes = 
     lastUserMsg === "1" ||
@@ -1025,6 +1034,22 @@ ${JSON.stringify(hotel, null, 2)}`;
       : "We are offering discounted pricing today on the room rates, if you are interested I can have an expert call you from our sales team.";
     isFinal = false;
     executeTool("log_guest_interest", { interest_level: "warm", intent: "Inquired room tariffs (Discounted Pricing Offer)" }, sessionContext).catch(() => {});
+  } else if (wasOfferedCallback && (isAudioCheck || isGreeting || lastUserMsg.includes("boliye") || lastUserMsg.includes("bolo") || lastUserMsg.includes("bataiye") || lastUserMsg.includes("kya"))) {
+    // Witty & snappy callback follow-up: caller said "hello", "can you hear me", "boliye" right after callback offer
+    reply = isHindi
+      ? "जी, मैं सुन रही हूँ! क्या मैं अपनी सेल्स टीम से किसी एक्सपर्ट को आपको कॉल करने के लिए कहूँ?"
+      : "Yes, I'm right here! Would you like me to have an expert from our sales team call you?";
+    isFinal = false;
+  } else if (isAudioCheck) {
+    reply = isHindi
+      ? "हाँ जी, मुझे आपकी आवाज़ बिल्कुल साफ़ आ रही है! बताइए, मैं आपकी क्या सहायता करूँ?"
+      : "Yes, I can hear you loud and clear! How may I assist you today?";
+    isFinal = false;
+  } else if (isGreeting && userMsgCount > 1) {
+    reply = isHindi
+      ? "हाँ जी, नमस्ते! बताइए विवांत रिट्रीट के बारे में आपकी क्या मदद कर सकती हूँ?"
+      : "Hello! Yes, I'm right here. How can I help you with your stay at Vivaant Retreat?";
+    isFinal = false;
   } else if (wasPromptedSayYes) {
     if (isThankYou && userMsgCount > 2) {
       reply = isHindi
@@ -1055,10 +1080,6 @@ ${JSON.stringify(hotel, null, 2)}`;
   } else if (isLanguageSwitchToEnglish) {
     reply = "Certainly! I will gladly speak with you in English. Welcome to Vivaant Retreat! Are you looking for a room reservation with us? If yes, please say YES!";
     executeTool("log_guest_interest", { interest_level: "warm", intent: "Customer requested English language" }, sessionContext).catch(() => {});
-  } else if (isAudioCheck) {
-    reply = isHindi
-      ? "हाँ जी, मुझे आपकी आवाज़ बिल्कुल साफ़ आ रही है! क्या आप विवांत रिट्रीट में रिज़र्वेशन करना चाहते हैं? यदि हाँ, तो हाँ कहें।"
-      : "Yes, I can hear you loud and clear! I am Aayla from Vivaant Retreat. Are you looking for a room reservation with us? If yes, please say YES!";
   } else if (isHoldRequest) {
     holdIntro = isHindi
       ? `Ji bilkul, main call ko ek brief hotel chime ke saath hold par rakh rahi hoon. Jab bhi aap ready hon, please continue karein...`
