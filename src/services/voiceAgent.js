@@ -654,7 +654,38 @@ ${JSON.stringify(hotel, null, 2)}`;
     lastUserMsg.includes("रुकिए") ||
     lastUserMsg.includes("होल्ड");
 
+  const isWhoIsThisQuery = 
+    lastUserMsg.includes("who is this") || 
+    lastUserMsg.includes("who are you") || 
+    lastUserMsg.includes("who's this") ||
+    lastUserMsg.includes("who is speaking") ||
+    lastUserMsg.includes("who speaking") ||
+    lastUserMsg.includes("whose this") ||
+    lastUserMsg.includes("whose calling") ||
+    lastUserMsg.includes("who is calling") ||
+    lastUserMsg.includes("who's calling") ||
+    lastUserMsg.includes("kon bol") ||
+    lastUserMsg.includes("kaun bol") ||
+    lastUserMsg.includes("koun bol") ||
+    lastUserMsg.includes("kon hai") ||
+    lastUserMsg.includes("kaun hai") ||
+    lastUserMsg.includes("koun hai") ||
+    lastUserMsg.includes("kon baat") ||
+    lastUserMsg.includes("kaun baat") ||
+    lastUserMsg.includes("koun baat") ||
+    lastUserMsg.includes("kaha se bol") ||
+    lastUserMsg.includes("kahan se bol") ||
+    lastUserMsg.includes("kidhar se bol") ||
+    lastUserMsg.includes("kya naam") ||
+    lastUserMsg.includes("aap kaun") ||
+    lastUserMsg.includes("tum kaun") ||
+    lastUserMsg.includes("कौन बोल") ||
+    lastUserMsg.includes("कौन है") ||
+    lastUserMsg.includes("कौन बात") ||
+    lastUserMsg.includes("कहाँ से बोल");
+
   const isGreeting = 
+    isWhoIsThisQuery ||
     lastUserMsg === "hello" || 
     lastUserMsg.startsWith("hello") || 
     lastUserMsg.includes("hello") || 
@@ -662,12 +693,8 @@ ${JSON.stringify(hotel, null, 2)}`;
     lastUserMsg.startsWith("hi ") || 
     lastUserMsg === "hey" || 
     lastUserMsg.startsWith("hey ") || 
-    lastUserMsg.includes("who is this") || 
-    lastUserMsg.includes("who are you") || 
-    lastUserMsg.includes("who's this") ||
     lastUserMsg.includes("speaking") ||
     lastUserMsg.includes("namaste") ||
-    lastUserMsg.includes("kon bol") ||
     lastUserMsg.includes("नमस्ते") ||
     lastUserMsg.includes("नमस्कार") ||
     lastUserMsg.includes("प्रणाम") ||
@@ -1040,15 +1067,20 @@ ${JSON.stringify(hotel, null, 2)}`;
       ? "जी, मैं सुन रही हूँ! क्या मैं अपनी सेल्स टीम से किसी एक्सपर्ट को आपको कॉल करने के लिए कहूँ?"
       : "Yes, I'm right here! Would you like me to have an expert from our sales team call you?";
     isFinal = false;
+  } else if (isWhoIsThisQuery) {
+    reply = isHindi
+      ? "नमस्ते! मैं विवांत रिट्रीट इगतपुरी से आयला बात कर रही हूँ। क्या आप रूम रिज़र्वेशन के बारे में जानकारी चाहते हैं?"
+      : "Namaste! I am Aayla from Vivaant Retreat Igatpuri. Are you looking for a room reservation today?";
+    isFinal = false;
   } else if (isAudioCheck) {
     reply = isHindi
       ? "हाँ जी, मुझे आपकी आवाज़ बिल्कुल साफ़ आ रही है! बताइए, मैं आपकी क्या सहायता करूँ?"
       : "Yes, I can hear you loud and clear! How may I assist you today?";
     isFinal = false;
-  } else if (isGreeting && userMsgCount > 1) {
+  } else if (isGreeting) {
     reply = isHindi
-      ? "हाँ जी, नमस्ते! बताइए विवांत रिट्रीट के बारे में आपकी क्या मदद कर सकती हूँ?"
-      : "Hello! Yes, I'm right here. How can I help you with your stay at Vivaant Retreat?";
+      ? "हाँ जी, नमस्ते! मैं विवांत रिट्रीट से आयला हूँ। बताइए, कैसे सहायता करूँ आपकी?"
+      : "Hello! Yes, I am Aayla from Vivaant Retreat. How may I assist you today?";
     isFinal = false;
   } else if (wasPromptedSayYes) {
     if (isThankYou && userMsgCount > 2) {
